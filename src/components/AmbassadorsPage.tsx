@@ -7,24 +7,22 @@ import {
   Globe,
   Star,
   Zap,
+  ArrowRight,
+  Download,
 } from "lucide-react";
-import { Card } from "./ui/card";
-import { Button } from "./ui/button";
-import { IslamicPattern } from "./IslamicPattern";
-
 import { motion } from "motion/react";
 import { AmbassadorCarousel } from "./AmbassadorCarousel";
 import { mockAmbassadors } from "../data/mockAmbassadors";
 import { useLanguage } from "../contexts/LanguageContext";
 import ambassadorImage from "figma:asset/95bf0964463b9370401c4f83c40caaa6f395ec74.png";
+import courtyardPhoto from "../assets/iqra-card-courtyard.jpg";
 
-// Prefer a public path (easier for static downloads). If not present,
-// fall back to the bundled src asset URL produced by Vite.
 const publicPdfPath = "/documents/IqraPay-Campus-Ambassadorship-Program.pdf";
 const ambassadorPdf = new URL(
   "../documents/IqraPay Campus Ambassadorship Program.pdf",
   import.meta.url
 ).href;
+
 interface AmbassadorsPageProps {
   onNavigate?: (page: string) => void;
 }
@@ -32,12 +30,7 @@ interface AmbassadorsPageProps {
 export function AmbassadorsPage({ onNavigate }: AmbassadorsPageProps) {
   const { t } = useLanguage();
 
-  // Improved download handler:
-  // - Tries to GET the `public` path first, then falls back to the bundled URL
-  // - Validates `Content-Type` includes `pdf`
-  // - Downloads via blob URL to prevent the browser PDF viewer showing
-  //   an HTML 404/error page (which triggers "Failed to load PDF document")
-  const handleDownload = async (e: any) => {
+  const handleDownload = async (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
 
     const tryFetchPdf = async (url: string) => {
@@ -46,9 +39,8 @@ export function AmbassadorsPage({ onNavigate }: AmbassadorsPageProps) {
         if (!res.ok) return null;
         const ct = (res.headers.get("content-type") || "").toLowerCase();
         if (!ct.includes("pdf")) return null;
-        const blob = await res.blob();
-        return blob;
-      } catch (err) {
+        return await res.blob();
+      } catch {
         return null;
       }
     };
@@ -64,17 +56,13 @@ export function AmbassadorsPage({ onNavigate }: AmbassadorsPageProps) {
       document.body.appendChild(a);
       a.click();
       a.remove();
-      // Revoke object URL shortly after
       setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
       return;
     }
 
-    // Last resort: open the bundled URL in a new tab so user can see server response
     try {
       window.open(ambassadorPdf, "_blank");
-    } catch (err) {
-      // fallback alert
-      // eslint-disable-next-line no-alert
+    } catch {
       alert(t("ambassadors.downloadError"));
     }
   };
@@ -120,344 +108,313 @@ export function AmbassadorsPage({ onNavigate }: AmbassadorsPageProps) {
     t("ambassadors.req5"),
   ];
 
+  const goToCampus = () => {
+    if (onNavigate) {
+      onNavigate("ambassadors/campus");
+    } else {
+      window.history.pushState(
+        { page: "ambassadors/campus" },
+        "",
+        "/ambassadors/campus"
+      );
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   return (
-    <div className="min-h-screen pb-16">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-background px-5 py-14 md:px-8 md:py-20">
-        <IslamicPattern />
-        <div className="mx-auto max-w-6xl">
+    <div className="min-h-screen bg-transparent text-foreground">
+      {/* 1. Split Editorial Hero */}
+      <section className="mx-auto max-w-[1220px] px-4 pt-12 pb-16 sm:px-6 md:px-8 md:pt-16 md:pb-20">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="lg:col-span-6"
+          >
+            <div className="mb-3 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-action dark:text-primary">
+              <span className="h-1.5 w-1.5 rounded-full bg-current" />
+              {t("ambassadors.eyebrow")}
+            </div>
+            <h1 className="font-display text-[38px] font-semibold leading-[1.08] tracking-[-0.03em] text-foreground sm:text-[48px] lg:text-[52px]">
+              {t("ambassadors.title")}
+            </h1>
+            <p className="mt-5 max-w-lg text-[16px] leading-[1.65] text-muted-foreground">
+              {t("ambassadors.subtitle")}
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <a
+                href="https://bit.ly/IqraPayCampusAmbassador–ApplicationForm"
+                className="inline-flex w-full sm:w-auto items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#360400] px-5 py-3 text-[13px] sm:px-7 sm:text-[13.5px] font-medium text-white transition-colors hover:bg-[#240200] dark:bg-primary dark:text-primary-foreground"
+              >
+                {t("ambassadors.applyNow")}
+                <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+              </a>
+              <a
+                href={publicPdfPath}
+                onClick={handleDownload}
+                className="inline-flex items-center gap-2 rounded-full border border-border px-6 py-3 text-[13.5px] font-medium text-foreground transition-colors hover:bg-muted"
+              >
+                <Download className="h-3.5 w-3.5" />
+                {t("ambassadors.downloadInfo")}
+              </a>
+            </div>
+          </motion.div>
+
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-center"
+            transition={{ duration: 0.55, delay: 0.08 }}
+            className="lg:col-span-6"
           >
-            <div className="mb-5 inline-block rounded-sm border border-border bg-background px-3 py-1.5 text-sm">
-              <span className="text-foreground">
-                {t("ambassadors.eyebrow")}
-              </span>
-            </div>
-            <h1 className="mb-5 text-balance text-4xl font-bold leading-[1.18] tracking-tight sm:text-5xl">
-              {t("ambassadors.title")}
-            </h1>
-            <p className="mx-auto mb-7 max-w-3xl text-[15px] leading-relaxed text-muted-foreground">
-              {t("ambassadors.subtitle")}
-            </p>
-            <div className="flex flex-wrap gap-4 justify-center">
-              <a href="https://bit.ly/IqraPayCampusAmbassador–ApplicationForm">
-                <Button
-                  size="lg"
-                  className="rounded-sm px-7 text-sm font-semibold shadow-md transition hover:brightness-95"
-                >
-                  {t("ambassadors.applyNow")}
-                </Button>
-              </a>
+            <div className="relative overflow-hidden rounded-[24px] border border-border bg-muted">
+              <img
+                src={ambassadorImage}
+                alt={t("ambassadors.imageAlt")}
+                className="h-[340px] w-full object-cover object-center sm:h-[420px]"
+              />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent p-6 text-white">
+                <h3 className="font-display text-[20px] font-semibold">
+                  {t("ambassadors.imageTitle")}
+                </h3>
+                <p className="mt-1 text-[13.5px] text-white/85">
+                  {t("ambassadors.imageSubtitle")}
+                </p>
+              </div>
             </div>
           </motion.div>
         </div>
       </section>
 
-      {/* What is Ambassador Program */}
-      <section className="px-4 sm:px-6 lg:px-8 mb-20">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6 }}
-              viewport={{ once: true }}
-            >
-              <h2 className="text-3xl sm:text-4xl mb-6">
-                {t("ambassadors.whatIsTitle")}
-              </h2>
-              <p className="text-muted-foreground mb-4">
-                {t("ambassadors.whatIsPara1")}
+      {/* 2. What is the Program + Highlights Split */}
+      <section className="mx-auto max-w-[1220px] px-4 py-10 sm:px-6 md:px-8 md:py-16">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <div className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-action dark:text-primary">
+              <span className="h-1.5 w-1.5 rounded-full bg-current" />
+              About the Program
+            </div>
+            <h2 className="font-display text-[30px] font-semibold leading-[1.15] tracking-[-0.025em] text-foreground sm:text-[38px]">
+              {t("ambassadors.whatIsTitle")}
+            </h2>
+            <div className="mt-5 space-y-4 text-[15px] leading-[1.7] text-muted-foreground">
+              <p>{t("ambassadors.whatIsPara1")}</p>
+              <p>{t("ambassadors.whatIsPara2")}</p>
+              <p>{t("ambassadors.whatIsPara3")}</p>
+            </div>
+            <div className="mt-6 flex items-start gap-3.5 rounded-[18px] border border-[#00796b]/15 bg-[#DFECEA]/60 p-5 dark:bg-[#192826]">
+              <Heart className="mt-0.5 h-5 w-5 shrink-0 text-[#00796b] dark:text-[#4dd0c4]" />
+              <p className="text-[14px] leading-[1.6] text-foreground/85">
+                {t("ambassadors.journeyQuote")}
               </p>
-              <p className="text-muted-foreground mb-4">
-                {t("ambassadors.whatIsPara2")}
-              </p>
-              <p className="text-muted-foreground mb-6">
-                {t("ambassadors.whatIsPara3")}
-              </p>
-              <div className="flex items-center gap-4 p-4 bg-primary/5 rounded-lg border border-primary/20">
-                <Heart className="h-8 w-8 text-primary flex-shrink-0" />
-                <p className="text-sm">
-                  {t("ambassadors.journeyQuote")}
-                </p>
-              </div>
-            </motion.div>
+            </div>
+          </div>
 
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6 }}
-              viewport={{ once: true }}
-            >
-              <div className="relative rounded-2xl overflow-hidden shadow-xl mb-6">
-                <img
-                  src={ambassadorImage}
-                  alt={t("ambassadors.imageAlt")}
-                  className="w-full h-[400px] object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                <div className="absolute bottom-6 left-6 text-white">
-                  <h3 className="text-2xl mb-2">{t("ambassadors.imageTitle")}</h3>
-                  <p className="text-sm opacity-90">
-                    {t("ambassadors.imageSubtitle")}
+          <div className="rounded-[24px] border border-border bg-[#F8F7F4] p-7 sm:p-8 lg:col-span-5 dark:bg-card">
+            <h3 className="font-display text-[21px] font-semibold text-foreground">
+              {t("ambassadors.highlightsTitle")}
+            </h3>
+            <div className="mt-6 space-y-5">
+              <div className="flex items-start gap-3.5">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#00796b] text-white">
+                  <Users className="h-5 w-5" />
+                </div>
+                <div>
+                  <h4 className="text-[15px] font-semibold text-foreground">
+                    {t("ambassadors.communityHighlightTitle")}
+                  </h4>
+                  <p className="mt-1 text-[13.5px] leading-[1.55] text-muted-foreground">
+                    {t("ambassadors.communityHighlightDesc")}
                   </p>
                 </div>
               </div>
-              <Card className="p-8 bg-gradient-to-br from-primary/5 to-secondary/5">
-                <h3 className="text-2xl mb-6">{t("ambassadors.highlightsTitle")}</h3>
-                <div className="space-y-4">
-                  <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 bg-action rounded-lg flex items-center justify-center flex-shrink-0">
-                      <Users className="h-5 w-5 text-action-foreground" />
-                    </div>
-                    <div>
-                      <h4 className="mb-1">{t("ambassadors.communityHighlightTitle")}</h4>
-                      <p className="text-sm text-muted-foreground">
-                        {t("ambassadors.communityHighlightDesc")}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 bg-secondary rounded-lg flex items-center justify-center flex-shrink-0">
-                      <TrendingUp className="h-5 w-5 text-secondary-foreground" />
-                    </div>
-                    <div>
-                      <h4 className="mb-1">{t("ambassadors.commissionHighlightTitle")}</h4>
-                      <p className="text-sm text-muted-foreground">
-                        {t("ambassadors.commissionHighlightDesc")}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 bg-action rounded-lg flex items-center justify-center flex-shrink-0">
-                      <Award className="h-5 w-5 text-action-foreground" />
-                    </div>
-                    <div>
-                      <h4 className="mb-1">{t("ambassadors.bonusHighlightTitle")}</h4>
-                      <p className="text-sm text-muted-foreground">
-                        {t("ambassadors.bonusHighlightDesc")}
-                      </p>
-                    </div>
-                  </div>
+
+              <div className="flex items-start gap-3.5 border-t border-border pt-5">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#360400] text-[#FFF9C4]">
+                  <TrendingUp className="h-5 w-5" />
                 </div>
-              </Card>
-            </motion.div>
+                <div>
+                  <h4 className="text-[15px] font-semibold text-foreground">
+                    {t("ambassadors.commissionHighlightTitle")}
+                  </h4>
+                  <p className="mt-1 text-[13.5px] leading-[1.55] text-muted-foreground">
+                    {t("ambassadors.commissionHighlightDesc")}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3.5 border-t border-border pt-5">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#00796b] text-white">
+                  <Award className="h-5 w-5" />
+                </div>
+                <div>
+                  <h4 className="text-[15px] font-semibold text-foreground">
+                    {t("ambassadors.bonusHighlightTitle")}
+                  </h4>
+                  <p className="mt-1 text-[13.5px] leading-[1.55] text-muted-foreground">
+                    {t("ambassadors.bonusHighlightDesc")}
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-            {/* Campus Ambassador Funnel — funnels university students to the
-          dedicated Campus track (parent/child IA split) */}
-      <section className="px-4 sm:px-6 lg:px-8 py-20">
-        <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            viewport={{ once: true }}
-          >
-            <Card className="p-8 sm:p-12 border-2 border-primary/20 bg-gradient-to-br from-primary/5 to-secondary/5">
-              <div className="grid lg:grid-cols-2 gap-8 items-center">
-                <div>
-                  <h2 className="text-3xl sm:text-4xl mb-4">
-                    {t("ambassadors.campusFunnelTitle")}
-                  </h2>
-                  <p className="text-lg text-muted-foreground mb-6 max-w-xl">
-                    {t("ambassadors.campusFunnelDesc")}
-                  </p>
-                  <Button
-                    size="lg"
-                    className="bg-action hover:bg-action/90 text-action-foreground px-8"
-                    onClick={() => {
-                      if (onNavigate) {
-                        onNavigate("ambassadors/campus");
-                      } else {
-                        window.history.pushState(
-                          { page: "ambassadors/campus" },
-                          "",
-                          "/ambassadors/campus"
-                        );
-                        window.dispatchEvent(new PopStateEvent("popstate"));
-                      }
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }}
-                  >
-                    {t("ambassadors.campusFunnelCta")}
-                  </Button>
-                </div>
-                <div className="flex justify-center lg:justify-end">
-                  <Users className="h-24 w-24 text-primary opacity-25" />
-                </div>
-              </div>
-            </Card>
-          </motion.div>
+      {/* 3. Dedicated Campus Track Funnel */}
+      <section className="mx-auto max-w-[1220px] px-4 py-10 sm:px-6 md:px-8">
+        <div className="grid grid-cols-1 overflow-hidden rounded-[26px] border border-border md:grid-cols-12">
+          <div className="flex flex-col justify-center bg-[#DFECEA] p-8 sm:p-10 md:col-span-7 dark:bg-[#192826]">
+            <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#00796b] dark:text-[#4dd0c4]">
+              • University Track
+            </div>
+            <h2 className="font-display text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] text-foreground sm:text-[34px]">
+              {t("ambassadors.campusFunnelTitle")}
+            </h2>
+            <p className="mt-3 max-w-xl text-[15px] leading-[1.6] text-foreground/75">
+              {t("ambassadors.campusFunnelDesc")}
+            </p>
+            <div className="mt-6">
+              <button
+                type="button"
+                onClick={goToCampus}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#360400] px-6 py-2.5 text-[13.5px] font-medium text-white transition-colors hover:bg-[#240200] dark:bg-primary dark:text-primary-foreground"
+              >
+                {t("ambassadors.campusFunnelCta")}
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+          <div className="min-h-[220px] md:col-span-5">
+            <img
+              src={courtyardPhoto}
+              alt="Campus learning community"
+              className="h-full w-full object-cover object-center"
+            />
+          </div>
         </div>
       </section>
 
-      {/* Benefits Grid */}
-      <section className="px-4 sm:px-6 lg:px-8 py-20 bg-background">
-        <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <h2 className="text-3xl sm:text-4xl mb-4">
+      {/* 4. Benefits Grid */}
+      <section className="mx-auto max-w-[1220px] px-4 py-14 sm:px-6 md:px-8 md:py-20">
+        <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <div className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-action dark:text-primary">
+              <span className="h-1.5 w-1.5 rounded-full bg-current" />
+              Benefits
+            </div>
+            <h2 className="font-display text-[32px] font-semibold tracking-[-0.025em] text-foreground sm:text-[38px]">
               {t("ambassadors.benefitsTitle")}
             </h2>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              {t("ambassadors.benefitsSubtitle")}
-            </p>
-          </motion.div>
+          </div>
+          <p className="max-w-md text-[15px] text-muted-foreground">
+            {t("ambassadors.benefitsSubtitle")}
+          </p>
+        </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {benefits.map((benefit, index) => (
-              <motion.div
-                key={benefit.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                viewport={{ once: true }}
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {benefits.map((benefit) => (
+            <div
+              key={benefit.title}
+              className="rounded-[20px] border border-border bg-white p-6 transition-colors hover:border-foreground/20 dark:bg-card"
+            >
+              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[#DFECEA] text-[#00796b] dark:bg-muted dark:text-primary">
+                <benefit.icon className="h-5 w-5" />
+              </div>
+              <h3 className="font-display text-[18px] font-semibold text-foreground">
+                {benefit.title}
+              </h3>
+              <p className="mt-2 text-[14px] leading-[1.6] text-muted-foreground">
+                {benefit.description}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 5. Meet Our Ambassadors Carousel */}
+      <section className="mx-auto max-w-[1220px] px-4 py-10 sm:px-6 md:px-8 md:py-16">
+        <AmbassadorCarousel
+          ambassadors={mockAmbassadors}
+          badge="COMMUNITY LEADERS"
+          title={t("ambassadors.meetTitle")}
+          subtitle={t("ambassadors.meetSubtitle")}
+        />
+      </section>
+
+      {/* 6. Requirements */}
+      <section className="mx-auto max-w-[920px] px-4 py-14 sm:px-6 md:py-20">
+        <div className="mb-10 text-center">
+          <h2 className="font-display text-[32px] font-semibold tracking-[-0.025em] text-foreground sm:text-[38px]">
+            {t("ambassadors.whoCanApply")}
+          </h2>
+          <p className="mt-2.5 text-[15px] text-muted-foreground">
+            {t("ambassadors.whoCanApplySubtitle")}
+          </p>
+        </div>
+
+        <div className="rounded-[24px] border border-border bg-white p-7 sm:p-9 dark:bg-card">
+          <h3 className="mb-6 font-display text-[20px] font-semibold text-foreground">
+            {t("ambassadors.requirementsTitle")}
+          </h3>
+          <div className="space-y-4">
+            {requirements.map((requirement, index) => (
+              <div
+                key={requirement}
+                className="flex items-start gap-4 border-b border-border pb-4 last:border-b-0 last:pb-0"
               >
-                <Card className="p-6 h-full hover:shadow-lg transition-shadow">
-                  <div className="w-12 h-12 bg-action rounded-xl flex items-center justify-center mb-4">
-                    <benefit.icon className="h-6 w-6 text-action-foreground" />
-                  </div>
-                  <h3 className="text-xl mb-3">{benefit.title}</h3>
-                  <p className="text-muted-foreground">{benefit.description}</p>
-                </Card>
-              </motion.div>
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#DFECEA] text-[12px] font-semibold text-[#00796b] dark:bg-muted dark:text-primary">
+                  {index + 1}
+                </span>
+                <p className="pt-0.5 text-[14.5px] leading-[1.6] text-muted-foreground">
+                  {requirement}
+                </p>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Meet Our Ambassadors */}
-      <section className="px-4 sm:px-6 lg:px-8 py-20">
-        <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            viewport={{ once: true }}
-            className="text-center mb-12"
-          >
-            <h2 className="text-3xl sm:text-4xl mb-4">
-              {t("ambassadors.meetTitle")}
-            </h2>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              {t("ambassadors.meetSubtitle")}
-            </p>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            viewport={{ once: true }}
-          >
-            <AmbassadorCarousel ambassadors={mockAmbassadors} />
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Requirements Section */}
-      <section className="px-4 sm:px-6 lg:px-8 py-20 bg-background">
-        <div className="max-w-4xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            viewport={{ once: true }}
-            className="text-center mb-12"
-          >
-            <h2 className="text-3xl sm:text-4xl mb-4">
-              {t("ambassadors.whoCanApply")}
-            </h2>
-            <p className="text-xl text-muted-foreground">
-              {t("ambassadors.whoCanApplySubtitle")}
-            </p>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            viewport={{ once: true }}
-          >
-            <Card className="p-8">
-              <h3 className="text-2xl mb-6">
-                {t("ambassadors.requirementsTitle")}
-              </h3>
-              <div className="space-y-4">
-                {requirements.map((requirement, index) => (
-                  <div key={index} className="flex items-start gap-3">
-                    <div className="w-6 h-6 bg-action rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <span className="text-action-foreground text-sm">
-                        {index + 1}
-                      </span>
-                    </div>
-                    <p className="text-muted-foreground">{requirement}</p>
-                  </div>
-                ))}
-              </div>
-            </Card>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="px-4 sm:px-6 lg:px-8 py-20 bg-gradient-to-br from-secondary via-secondary/90 to-action text-white relative overflow-hidden">
-        <IslamicPattern />
-        <div className="max-w-4xl mx-auto text-center relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            viewport={{ once: true }}
-          >
-            <Users className="h-16 w-16 mx-auto mb-6" />
-            <h2 className="text-3xl sm:text-4xl mb-6">
+      {/* 7. Dark Framed Closing CTA */}
+      <section className="mx-auto max-w-[1220px] px-4 pb-20 sm:px-6 md:px-8">
+        <div className="rounded-[26px] bg-[#1A1615] px-6 py-16 text-center text-white sm:px-12">
+          <div className="mx-auto max-w-2xl">
+            <h2 className="font-display text-[32px] font-semibold tracking-[-0.025em] sm:text-[42px]">
               {t("ambassadors.ctaTitle")}
             </h2>
-            <p className="text-xl mb-8 opacity-90 max-w-2xl mx-auto">
+            <p className="mx-auto mt-4 max-w-xl text-[15px] leading-[1.6] text-white/75">
               {t("ambassadors.ctaDesc")}
             </p>
-            <div className="flex flex-wrap gap-4 justify-center">
-              <a href="https://bit.ly/IqraPayCampusAmbassador–ApplicationForm">
-                <Button
-                  size="lg"
-                  className="bg-white text-secondary hover:bg-white/90 px-8"
-                >
-                  {t("ambassadors.applyNow")}
-                </Button>
-              </a>
-              <Button
-                size="lg"
-                variant="outline"
-                className="border-white text-white hover:bg-white/10"
-                asChild
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <a
+                href="https://bit.ly/IqraPayCampusAmbassador–ApplicationForm"
+                className="inline-flex w-full sm:w-auto items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-5 py-3 text-[13px] sm:px-7 sm:text-[13.5px] font-semibold text-[#1A1615] transition-colors hover:bg-[#FFF9C4]"
               >
-                <a href={publicPdfPath} onClick={handleDownload}>
-                  {t("ambassadors.downloadInfo")}
-                </a>
-              </Button>
+                {t("ambassadors.applyNow")}
+                <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+              </a>
+              <a
+                href={publicPdfPath}
+                onClick={handleDownload}
+                className="inline-flex items-center gap-2 rounded-full border border-white/25 px-6 py-3 text-[13.5px] font-medium text-white transition-colors hover:bg-white/10"
+              >
+                <Download className="h-3.5 w-3.5" />
+                {t("ambassadors.downloadInfo")}
+              </a>
             </div>
-                          <p className="text-sm mt-6 opacity-75">
+            <p className="mt-6 text-[13px] text-white/60">
               {t("ambassadors.contactPrompt")}{" "}
-              <a href="mailto:support@iqrapay.com.ng" className="text-white underline underline-offset-2">support@iqrapay.com.ng</a>
+              <a
+                href="mailto:support@iqrapay.com.ng"
+                className="text-white underline underline-offset-2"
+              >
+                support@iqrapay.com.ng
+              </a>
             </p>
-          </motion.div>
+          </div>
         </div>
       </section>
-
-      
     </div>
   );
 }

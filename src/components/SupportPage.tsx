@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { useLanguage } from "../contexts/LanguageContext";
+import supportBanner from "../assets/iqra-card-read.jpg";
 import {
   Accordion,
   AccordionContent,
@@ -31,7 +32,7 @@ export function SupportPage({
   return (
     <div className="min-h-screen text-foreground">
       {/* FAQ Section */}
-      <section className="bg-background px-5 py-16 md:px-8 md:py-24">
+      <section className="bg-transparent px-5 py-16 md:px-8 md:py-24">
         <div className="mx-auto max-w-4xl">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -39,9 +40,16 @@ export function SupportPage({
             viewport={{ once: true }}
             className="text-center mb-14"
           >
-            <h2 className="mb-3 text-3xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl">
+            <h1 className="mb-3 text-3xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl">
               {t("support.faqTitle")}
-            </h2>
+            </h1>
+            <div className="mx-auto mt-8 overflow-hidden rounded-[22px] border border-border">
+              <img
+                src={supportBanner}
+                alt="Open linen book with bookmark"
+                className="h-[190px] w-full object-cover object-center sm:h-[240px]"
+              />
+            </div>
           </motion.div>
 
           <div>
@@ -74,11 +82,18 @@ export function SupportPage({
             viewport={{ once: true }}
             className="text-center mt-10"
           >
-            <p className="text-muted-foreground">
+            <p className="text-foreground/80">
               Can&#39;t find what you&#39;re looking for?{" "}
               <a
                 href="/contact"
-                className="text-primary hover:text-primary/80 underline underline-offset-2"
+                onClick={(e) => {
+                  if (onNavigate) {
+                    e.preventDefault();
+                    onNavigate("contact");
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }
+                }}
+                className="font-semibold text-action hover:opacity-80 underline underline-offset-2 dark:text-primary"
               >
                 Contact us directly
               </a>

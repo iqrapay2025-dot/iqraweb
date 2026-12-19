@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { useLanguage } from "../contexts/LanguageContext";
+import institutionalBanner from "../assets/iqra-card-courtyard.jpg";
 
 /* ------------------------------------------------------------------
  * Institutional Licensing Page (placeholder)
@@ -42,7 +43,7 @@ interface Theme {
 
 function buildTheme(): Theme {
   return {
-    pageBg: "var(--background)",
+    pageBg: "transparent",
     cardBg: "var(--card)",
     cardBorder: "var(--border)",
     ink: "var(--foreground)",
@@ -278,11 +279,31 @@ export function InstitutionalLicensingPage(_props: { darkMode?: boolean }) {
               color: theme.inkMuted,
               fontSize: "clamp(14px, 3.4vw, 15.5px)",
               lineHeight: 1.65,
-              margin: "0 0 32px",
+              margin: "0 0 24px",
             }}
           >
             {t("institutional.body")}
           </p>
+          <div
+            style={{
+              overflow: "hidden",
+              borderRadius: 20,
+              border: `1px solid ${theme.cardBorder}`,
+              marginBottom: 28,
+            }}
+          >
+            <img
+              src={institutionalBanner}
+              alt="Islamic library reading courtyard"
+              style={{
+                width: "100%",
+                height: "clamp(190px, 28vw, 270px)",
+                objectFit: "cover",
+                objectPosition: "bottom",
+                display: "block",
+              }}
+            />
+          </div>
         </Reveal>
 
         <Reveal delay={120}>

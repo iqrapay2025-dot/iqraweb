@@ -34,6 +34,8 @@ import { WaitlistModal } from "./components/WaitlistModal";
 import { Button } from "./components/ui/button";
 import { Menu } from "lucide-react";
 import { Analytics } from "@vercel/analytics/react";
+import calligraphyLight from "./assets/calligraphy-light.jpg";
+import calligraphyDark from "./assets/calligraphy-dark.jpg";
 
 /**
  * Backward-compatibility route aliases.
@@ -396,7 +398,28 @@ function AppContent() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col overflow-x-hidden bg-background text-foreground">
+    <div className="relative min-h-screen flex flex-col overflow-x-clip bg-background text-foreground">
+      {/* Faint Arabic calligraphy background (all public pages) */}
+      {!isAdminPage && !isLoginPage && (
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 z-0 bg-repeat opacity-[0.06] dark:hidden"
+            style={{
+              backgroundImage: `url(${calligraphyLight})`,
+              backgroundSize: "520px auto",
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 z-0 hidden bg-repeat opacity-[0.18] dark:block"
+            style={{
+              backgroundImage: `url(${calligraphyDark})`,
+              backgroundSize: "480px auto",
+            }}
+          />
+        </>
+      )}
       {!isAdminPage && !isLoginPage && (
         <Navigation
           currentPage={currentPage}
@@ -405,10 +428,14 @@ function AppContent() {
           toggleDarkMode={toggleDarkMode}
         />
       )}
-      <main className={`flex-1${isAdminPage || isLoginPage ? "" : " public-main"}`}>
+      <main className={`relative z-10 flex-1${isAdminPage || isLoginPage ? "" : " public-main"}`}>
         {renderPage()}
       </main>
-      {!isAdminPage && !isLoginPage && <Footer onNavigate={handleNavigate} />}
+      {!isAdminPage && !isLoginPage && (
+        <div className="relative z-10">
+          <Footer onNavigate={handleNavigate} />
+        </div>
+      )}
       {!isAdminPage && !isLoginPage && <ScrollToTop />}
       <WaitlistModal
         open={waitlistOpen}

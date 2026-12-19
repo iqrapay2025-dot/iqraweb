@@ -7,6 +7,8 @@ import {
   isContactConfigured,
 } from "../config/contact";
 import { useLanguage } from "../contexts/LanguageContext";
+import contactBanner from "../assets/iqra-card-courtyard.jpg";
+import calligraphyDark from "../assets/calligraphy-dark.jpg";
 
 // IqraPay brand palette — matches WaitlistModal.tsx
 const BRAND = {
@@ -296,9 +298,25 @@ export function ContactPage({ onNavigate }: ContactPageProps = {}) {
   return (
     <div style={{ width: "100%", boxSizing: "border-box" }}>
       {/* Header */}
-      <section style={{ padding: "56px 20px 0", textAlign: "center" }}>
+      <section style={{ padding: "56px 20px 8px", textAlign: "center" }}>
         <div style={{ maxWidth: 640, margin: "0 auto" }}>
-          <h1 style={{ margin: 0, fontSize: 32, fontWeight: 700, color: surface.ink }}>
+          <span
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
+              fontSize: 11,
+              fontWeight: 700,
+              color: BRAND.primary,
+              letterSpacing: "0.12em",
+              textTransform: "uppercase",
+              marginBottom: 12,
+            }}
+          >
+            <span style={{ width: 6, height: 6, borderRadius: "50%", background: BRAND.primary }} />
+            Contact Us
+          </span>
+          <h1 style={{ margin: 0, fontSize: "clamp(32px, 5vw, 46px)", fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1.1, color: surface.ink }}>
             {t("contact.title")}
           </h1>
           <p style={{ margin: "12px 0 0", fontSize: 15, lineHeight: 1.7, color: surface.muted }}>
@@ -317,6 +335,27 @@ export function ContactPage({ onNavigate }: ContactPageProps = {}) {
               {t("contact.faqLink")}
             </a>
           </p>
+        </div>
+        <div
+          style={{
+            maxWidth: 920,
+            margin: "28px auto 0",
+            overflow: "hidden",
+            borderRadius: 22,
+            border: `1px solid ${surface.border}`,
+          }}
+        >
+          <img
+            src={contactBanner}
+            alt="Peaceful Islamic library courtyard"
+            style={{
+              width: "100%",
+              height: "clamp(190px, 26vw, 290px)",
+              objectFit: "cover",
+              objectPosition: "bottom",
+              display: "block",
+            }}
+          />
         </div>
       </section>
 
@@ -384,39 +423,20 @@ export function ContactPage({ onNavigate }: ContactPageProps = {}) {
             overflow: "hidden",
           }}
         >
-          {/* Signature element: a quiet geometric lattice, referencing
-              Islamic geometric pattern traditions — restrained, low-contrast,
-              not decorative noise. */}
-          <svg
+          {/* Arabic calligraphy texture blended softly over deep maroon */}
+          <div
             aria-hidden="true"
             style={{
               position: "absolute",
               inset: 0,
-              width: "100%",
-              height: "100%",
-              opacity: 0.08,
+              backgroundImage: `url(${calligraphyDark})`,
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+              opacity: 0.22,
+              mixBlendMode: "screen",
+              pointerEvents: "none",
             }}
-            viewBox="0 0 400 480"
-            preserveAspectRatio="xMidYMid slice"
-          >
-            <defs>
-              <pattern
-                id="iqp-lattice"
-                width="80"
-                height="80"
-                patternUnits="userSpaceOnUse"
-              >
-                <path
-                  d="M40 0 L80 40 L40 80 L0 40 Z"
-                  fill="none"
-                  stroke={BRAND.accent}
-                  strokeWidth="1"
-                />
-                <circle cx="40" cy="40" r="14" fill="none" stroke={BRAND.accent} strokeWidth="1" />
-              </pattern>
-            </defs>
-            <rect width="400" height="480" fill="url(#iqp-lattice)" />
-          </svg>
+          />
 
           <div style={{ position: "relative" }}>
             <span
@@ -432,7 +452,7 @@ export function ContactPage({ onNavigate }: ContactPageProps = {}) {
             >
               {t("home.tagline")}
             </span>
-            <h1
+            <h2
               style={{
                 margin: 0,
                 fontSize: 32,
@@ -442,7 +462,7 @@ export function ContactPage({ onNavigate }: ContactPageProps = {}) {
               }}
             >
               {t("contact.title")}
-            </h1>
+            </h2>
             <p
               style={{
                 marginTop: 18,
@@ -637,14 +657,17 @@ export function ContactPage({ onNavigate }: ContactPageProps = {}) {
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
+                  justifyContent: "center",
                   gap: 9,
-                  padding: "12px 24px",
-                  borderRadius: 9,
+                  width: "100%",
+                  whiteSpace: "nowrap",
+                  padding: "13px 24px",
+                  borderRadius: 999,
                   border: "none",
                   background: "var(--action)",
                   color: "var(--action-foreground)",
                   fontSize: 14,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: isSubmitting ? "default" : "pointer",
                   transition: "background .15s ease",
                 }}

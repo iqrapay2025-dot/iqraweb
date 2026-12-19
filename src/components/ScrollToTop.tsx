@@ -36,10 +36,10 @@ export function ScrollToTop() {
         <Button
           onClick={scrollToTop}
           size="icon"
-          className="fixed bottom-8 right-8 z-[60] h-12 w-12 rounded-full bg-action text-white shadow-lg transition-all duration-300 hover:scale-110 hover:bg-action/90"
+          className="fixed bottom-20 right-5 z-[60] h-10 w-10 rounded-full bg-action text-white shadow-[0_4px_14px_rgba(0,121,107,0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#00695c] dark:bg-primary dark:text-primary-foreground"
           aria-label={t("nav.scrollToTop")}
         >
-          <ArrowUp className="h-6 w-6" stroke="white" />
+          <ArrowUp className="h-4 w-4" />
         </Button>
       )}
     </>

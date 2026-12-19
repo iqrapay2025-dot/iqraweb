@@ -32,7 +32,7 @@ export function LanguageSelector() {
         <Button 
           variant="ghost" 
           size="icon" 
-          className="rounded-lg"
+          className="h-9 w-9 rounded-full text-foreground/70 hover:bg-muted hover:text-foreground"
           type="button"
           aria-label={currentLanguage?.nativeName ?? t('language.selectLanguage')}
         >
@@ -47,8 +47,10 @@ export function LanguageSelector() {
             onClick={() => {
               setLanguage(lang.code);
             }}
-            className={`cursor-pointer ${
-              language === lang.code ? 'bg-accent' : ''
+            className={`cursor-pointer rounded-lg px-3 py-2 text-sm transition-colors ${
+              language === lang.code
+                ? 'bg-[#DFECEA] font-medium text-[#00796b] dark:bg-primary/20 dark:text-primary'
+                : 'text-foreground hover:bg-muted'
             }`}
           >
             <span className="flex items-center justify-between w-full">

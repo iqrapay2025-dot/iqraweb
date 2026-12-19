@@ -1,7 +1,6 @@
-import { Mail, Phone, MapPin } from "lucide-react";
-import { IslamicPattern } from "./IslamicPattern";
+import { useState } from "react";
 import { useLanguage } from "../contexts/LanguageContext";
-import logoDark from "figma:asset/95c433e7c8d7b15a23b7736bc56fc1d657934d51.png";
+import { openWaitlist } from "./WaitlistModal";
 
 interface FooterProps {
   onNavigate?: (page: string) => void;
@@ -9,15 +8,21 @@ interface FooterProps {
 
 export function Footer({ onNavigate }: FooterProps) {
   const { t } = useLanguage();
+  const [email, setEmail] = useState("");
   const currentYear = new Date().getFullYear();
 
-  const quickLinks = [
-    { name: t('footer.home'), page: "home" },
-    { name: t('footer.about'), page: "about" },
-    { name: t('footer.howItWorks'), page: "how-it-works" },
-    { name: t('footer.ambassadors'), page: "ambassadors" },
-    { name: t('footer.contact'), page: "contact" },
-    { name: t('footer.faq'), page: "support" },
+  const menuLinks = [
+    { name: t("footer.home"), page: "home" },
+    { name: t("footer.about"), page: "about" },
+    { name: t("footer.howItWorks"), page: "how-it-works" },
+    { name: t("footer.ambassadors"), page: "ambassadors" },
+  ];
+
+  const resourceLinks = [
+    { name: t("nav.sponsors"), page: "sponsors" },
+    { name: t("footer.faq"), page: "support" },
+    { name: t("footer.privacyPolicy"), page: "privacy-policy" },
+    { name: t("footer.termsOfService"), page: "terms-of-service" },
   ];
 
   const socialLinks = [
@@ -26,80 +31,19 @@ export function Footer({ onNavigate }: FooterProps) {
     { icon: "fi-brands-linkedin", href: "https://www.linkedin.com/company/iqrapay", label: "LinkedIn" },
   ];
 
+  const handleSubscribe = (e: React.FormEvent) => {
+    e.preventDefault();
+    openWaitlist("footer-subscribe");
+    setEmail("");
+  };
+
   return (
-    <footer className="relative border-t border-secondary-foreground/10 bg-secondary text-secondary-foreground dark:border-border dark:bg-card dark:text-foreground">
-      <IslamicPattern opacity={0.05} />
-
-      <div className="relative z-10 mx-auto max-w-6xl px-5 py-12 md:px-8">
-        <div className="mb-8 grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-8 lg:grid-cols-3">
-          {/* About Section */}
-          <div>
-            <img
-              src={logoDark}
-              alt="IqraPay Logo"
-              className="h-10 w-auto mb-4"
-              width="618"
-              height="404"
-            />
-            <p className="font-sans text-[15px] sm:text-[16px] text-secondary-foreground/80 dark:text-foreground mb-4">
-              {t('footer.tagline')}
-            </p>
-            <p className="font-sans text-[15px] sm:text-[16px] text-secondary-foreground/70 dark:text-muted-foreground">
-              {t('footer.description')}
-            </p>
-          </div>
-
-          {/* Quick Links */}
-          <div>
-            <h3 className="font-display font-medium text-accent dark:text-foreground text-[16px] mb-3">{t('footer.quickLinks')}</h3>
-            <ul className="space-y-2">
-              {quickLinks.map((link) => (
-                <li key={link.page}>
-                  {onNavigate ? (
-                    <button
-                      onClick={() => {
-                        onNavigate(link.page);
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
-                      className="font-sans text-[15px] sm:text-[16px] text-secondary-foreground/80 dark:text-foreground hover:text-accent dark:hover:text-primary transition-colors duration-200 text-left"
-                    >
-                      {link.name}
-                    </button>
-                  ) : (
-                    <a
-                      href={`#${link.page}`}
-                      className="font-sans text-[15px] sm:text-[16px] text-secondary-foreground/80 dark:text-foreground hover:text-accent dark:hover:text-primary transition-colors duration-200"
-                    >
-                      {link.name}
-                    </a>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Contact Info */}
-          <div>
-            <h3 className="font-display font-medium text-accent dark:text-foreground text-[16px] mb-3">{t('footer.connect')}</h3>
-            <ul className="space-y-3">
-              <li className="flex items-start gap-2">
-                <Mail className="w-5 h-5 mt-0.5 flex-shrink-0 text-accent dark:text-primary" />
-                <a href="mailto:support@iqrapay.com.ng" className="font-sans text-[15px] sm:text-[16px] text-secondary-foreground/80 dark:text-foreground hover:text-accent dark:hover:text-primary transition-colors duration-200">
-                  support@iqrapay.com.ng
-                </a>
-              </li>
-              <li className="flex items-start gap-2">
-                <Phone className="w-5 h-5 mt-0.5 flex-shrink-0 text-accent dark:text-primary" />
-                <a href="tel:+2348155956187" className="font-sans text-[15px] sm:text-[16px] text-secondary-foreground/80 dark:text-foreground hover:text-accent dark:hover:text-primary transition-colors duration-200">
-                  +234 815 595 6187
-                </a>
-              </li>
-              <li className="flex items-start gap-2">
-                <MapPin className="w-5 h-5 mt-0.5 flex-shrink-0 text-accent dark:text-primary" />
-                <span className="font-sans text-[15px] sm:text-[16px] text-secondary-foreground/80 dark:text-foreground">Ibadan, Nigeria</span>
-              </li>
-            </ul>
-            <div className="flex gap-3 mt-5">
+    <footer className="bg-[#1A1615] text-white dark:bg-[#0f0c0b]">
+      <div className="mx-auto max-w-[1220px] px-4 pt-14 pb-10 sm:px-6 md:px-8">
+        {/* Top Row: Socials left, columns right (Mofin footer layout) */}
+        <div className="grid grid-cols-1 gap-10 pb-14 md:grid-cols-12">
+          <div className="md:col-span-4">
+            <div className="flex gap-2.5">
               {socialLinks.map((social) => (
                 <a
                   key={social.label}
@@ -107,62 +51,115 @@ export function Footer({ onNavigate }: FooterProps) {
                   aria-label={social.label}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex h-10 w-10 items-center justify-center rounded-sm bg-secondary-foreground/10 text-secondary-foreground transition-colors duration-200 hover:bg-accent hover:text-accent-foreground dark:bg-muted dark:text-foreground dark:hover:bg-primary dark:hover:text-primary-foreground"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-white/75 transition-colors hover:border-white/40 hover:bg-white/10 hover:text-white"
                 >
-                  <i className={`${social.icon} text-xl text-inherit`} aria-hidden="true"></i>
+                  <i className={`${social.icon} text-sm`} aria-hidden="true" />
                 </a>
               ))}
+            </div>
+            <p className="mt-5 max-w-xs text-[13.5px] leading-[1.6] text-white/60">
+              {t("footer.description")}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-8 md:pl-8">
+            <div>
+              <h3 className="mb-3.5 text-[12px] font-semibold uppercase tracking-[0.1em] text-white/45">
+                Menu
+              </h3>
+              <ul className="space-y-2.5">
+                {menuLinks.map((link) => (
+                  <li key={link.page}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onNavigate?.(link.page);
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                      className="cursor-pointer text-[13.5px] text-white/75 transition-colors hover:text-white"
+                    >
+                      {link.name}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="mb-3.5 text-[12px] font-semibold uppercase tracking-[0.1em] text-white/45">
+                Explore
+              </h3>
+              <ul className="space-y-2.5">
+                {resourceLinks.map((link) => (
+                  <li key={link.page}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onNavigate?.(link.page);
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                      className="cursor-pointer text-[13.5px] text-white/75 transition-colors hover:text-white"
+                    >
+                      {link.name}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="col-span-2 sm:col-span-1">
+              <h3 className="mb-3.5 text-[12px] font-semibold uppercase tracking-[0.1em] text-white/45">
+                {t("footer.connect")}
+              </h3>
+              <ul className="space-y-2.5 text-[13.5px] text-white/75">
+                <li>
+                  <a href="mailto:support@iqrapay.com.ng" className="hover:text-white">
+                    support@iqrapay.com.ng
+                  </a>
+                </li>
+                <li>
+                  <a href="tel:+2348155956187" className="hover:text-white">
+                    +234 815 595 6187
+                  </a>
+                </li>
+                <li>Ibadan, Nigeria</li>
+              </ul>
             </div>
           </div>
         </div>
 
-        {/* Bottom Bar */}
-        <div className="border-t border-secondary-foreground/20 dark:border-border pt-8">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="font-sans text-[15px] text-secondary-foreground/70 dark:text-muted-foreground">
-              © {currentYear} IqraPay. {t('footer.rights')}
-            </p>
-            <div className="flex gap-6">
-              {onNavigate ? (
-                <>
-                  <button
-                    onClick={() => {
-                      onNavigate('privacy-policy');
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="font-sans text-[15px] sm:text-[16px] text-secondary-foreground/70 dark:text-muted-foreground hover:text-accent dark:hover:text-primary transition-colors duration-200"
-                  >
-                    {t('footer.privacyPolicy')}
-                  </button>
-                  <button
-                    onClick={() => {
-                      onNavigate('terms-of-service');
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="font-sans text-[15px] sm:text-[16px] text-secondary-foreground/70 dark:text-muted-foreground hover:text-accent dark:hover:text-primary transition-colors duration-200"
-                  >
-                    {t('footer.termsOfService')}
-                  </button>
-                </>
-              ) : (
-                <>
-                  <a href="/privacy-policy" className="font-sans text-[15px] sm:text-[16px] text-secondary-foreground/70 dark:text-muted-foreground hover:text-accent dark:hover:text-primary transition-colors duration-200">
-                    {t('footer.privacyPolicy')}
-                  </a>
-                  <a href="/terms-of-service" className="font-sans text-[15px] sm:text-[16px] text-secondary-foreground/70 dark:text-muted-foreground hover:text-accent dark:hover:text-primary transition-colors duration-200">
-                    {t('footer.termsOfService')}
-                  </a>
-                </>
-              )}
+        {/* Bottom Row: Giant Wordmark + Subscribe Pill */}
+        <div className="flex flex-col items-start justify-between gap-6 border-t border-white/10 pt-8 md:flex-row md:items-end">
+          <div>
+            <div className="font-display text-[40px] font-bold leading-none tracking-[-0.04em] text-white/95 sm:text-[52px]">
+              IQRAPAY<span className="text-[#4dd0c4]">.</span>
             </div>
-          </div>
-          <div className="text-center mt-6">
-            <p className="font-sans text-[15px] text-secondary-foreground/70 dark:text-muted-foreground italic">
-              {t("footer.quote")}
+            <p className="mt-2 text-[12.5px] text-white/50">
+              © {currentYear} IqraPay. {t("footer.rights")}
             </p>
           </div>
+
+          <form
+            onSubmit={handleSubscribe}
+            className="flex w-full max-w-sm items-center gap-2 rounded-full border border-white/15 bg-white/5 p-1.5"
+          >
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Your Email Address"
+              aria-label="Your email address"
+              className="min-w-0 flex-1 bg-transparent px-4 py-1.5 text-[13px] text-white placeholder:text-white/45 focus:outline-none"
+            />
+            <button
+              type="submit"
+              className="shrink-0 cursor-pointer rounded-full bg-white px-5 py-2 text-[12.5px] font-semibold text-[#1A1615] transition-colors hover:bg-[#FFF9C4]"
+            >
+              Join Now
+            </button>
+          </form>
         </div>
       </div>
     </footer>
-    );
-  }
+  );
+}

@@ -1,34 +1,17 @@
 import { useState, useRef, useEffect } from "react";
-import { Loader2 } from "lucide-react";
-import { Dialog, DialogContent } from "./ui/dialog";
+import { Loader2, X, Check, ArrowRight } from "lucide-react";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "./ui/dialog";
 import { useLanguage } from "../contexts/LanguageContext";
 import { toast } from "sonner";
 import { GOOGLE_SHEETS_ENDPOINT } from "../config/waitlist";
 import logoLight from "figma:asset/39ba4a0dd03e9a935003109f9573af3b0b10ff85.png";
+import logoDark from "figma:asset/95c433e7c8d7b15a23b7736bc56fc1d657934d51.png";
 
 interface WaitlistModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   source?: string;
 }
-
-// IqraPay brand palette
-const BRAND = {
-  rich: "var(--secondary)",
-  maroon: "var(--secondary)",
-  dark: "var(--foreground)",
-  accent: "var(--accent)",
-  accentDark: "var(--accent-foreground)",
-  darkCyan: "var(--chart-4)",
-  primary: "var(--primary)",
-  primaryDark: "var(--chart-4)",
-  cream: "var(--muted)",
-  white: "var(--card)",
-  ink: "var(--foreground)",
-  muted: "var(--muted-foreground)",
-  border: "var(--border)",
-  error: "var(--destructive)",
-};
 
 export function WaitlistModal({
   open,
@@ -43,18 +26,11 @@ export function WaitlistModal({
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [botField, setBotField] = useState(""); // honeypot: invisible to humans, bots fill it
-  const lastSubmitRef = useRef(0); // client-side cooldown between submissions
+  const [botField, setBotField] = useState(""); // honeypot
+  const lastSubmitRef = useRef(0);
 
-  // Client-side rate limiter. The Apps Script endpoint accepts anonymous
-  // posts (there's no server-side throttle), so we enforce a small cooldown
-  // here to discourage bots from flooding the sheet.
   const RATE_LIMIT_MS = 5000;
 
-  // Auto-fill referral code from the UTM link ambassadors share
-  // (?utm_content=IQP-XXX##) so visitors don't have to type it manually.
-  // Runs whenever the modal opens; reads the query string at that moment.
-  // Won't overwrite a code the visitor already typed themselves.
   useEffect(() => {
     if (!open) return;
     const params = new URLSearchParams(window.location.search);
@@ -66,9 +42,6 @@ export function WaitlistModal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  // Normalize the configured endpoint: accepts either a full Web App URL
-  // (https://script.google.com/macros/s/<ID>/exec) OR a bare Apps Script ID.
-  // This keeps the form working whether the config holds the ID or the URL.
   const isConfigured = !!(GOOGLE_SHEETS_ENDPOINT || "").trim();
   const resolvedEndpoint = isConfigured
     ? GOOGLE_SHEETS_ENDPOINT.startsWith("http")
@@ -97,11 +70,8 @@ export function WaitlistModal({
     e.preventDefault();
     setError("");
 
-    // Honeypot: humans never see this field, bots do fill it. Discard
-    // silently so bots don't learn from an error response.
     if (botField.trim() !== "") return;
 
-    // Rate limit: block rapid-fire submissions to the public sheet.
     const nowMs = Date.now();
     if (nowMs - lastSubmitRef.current < RATE_LIMIT_MS) {
       setError(t("waitlist.rateLimitError"));
@@ -135,13 +105,6 @@ export function WaitlistModal({
       };
       const response = await fetch(resolvedEndpoint, {
         method: "POST",
-        // Use text/plain — a CORS *simple* content type — instead of
-        // application/json. application/json is non-simple, so the browser
-        // sends a preflight OPTIONS request first, and Google Apps Script web
-        // apps answer that with 405, which makes the browser block the real
-        // POST (this is what produced "Something went wrong"). text/plain
-        // skips the preflight; the body is still a JSON string that doPost
-        // parses via e.postData.contents, so no Apps Script change is needed.
         headers: { "Content-Type": "text/plain" },
         body: JSON.stringify(payload),
       });
@@ -153,30 +116,21 @@ export function WaitlistModal({
         result = {};
       }
 
-      // Apps Script responses: "duplicate_email" / "duplicate_name" keep the
-      // form open with an explanation via setError (the row was NOT saved);
-      // "success" shows the normal success state. Non-ok responses fall
-      // through to the error branch below.
       if (response.ok) {
         if (result.result === "duplicate_email") {
-          setError(
-            t("waitlist.duplicateEmail"),
-          );
+          setError(t("waitlist.duplicateEmail"));
           return;
         }
         if (result.result === "duplicate_name") {
-          setError(
-            `${t("waitlist.duplicateName")} support@iqrapay.com.ng 🌿`,
-          );
+          setError(`${t("waitlist.duplicateName")} support@iqrapay.com.ng`);
           return;
         }
         if (result.result === "success") {
           setSubmitted(true);
-          // Fire a GA4 event so this becomes trackable as a Key Event
           if (typeof window !== "undefined" && (window as any).gtag) {
             (window as any).gtag("event", "waitlist_signup", {
               referral_code: referralCode.trim() || "none",
-              source: source,
+              source,
             });
           }
           toast.success(t("waitlist.successTitle"), {
@@ -185,7 +139,6 @@ export function WaitlistModal({
           return;
         }
       } else {
-        // Surface the real HTTP status so CORS/script errors are diagnosable
         const detail =
           `${response.status} ${response.statusText}`.trim() ||
           String(response.status);
@@ -211,152 +164,70 @@ export function WaitlistModal({
     }
   };
 
-  const inputStyle: React.CSSProperties = {
-    width: "100%",
-    boxSizing: "border-box",
-    padding: "11px 13px",
-    borderRadius: 4,
-    border: `1px solid ${BRAND.border}`,
-    background: BRAND.cream,
-    color: BRAND.ink,
-    fontSize: 13.5,
-    outline: "none",
-    marginBottom: 14,
-    fontFamily: "inherit",
-  };
-
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
-        className="gap-0 overflow-hidden border-0 p-0 waitlist-modal sm:max-w-[640px] shadow-2xl"
-        style={{
-          borderRadius: 6,
-        }}
+        className="w-[calc(100%-2rem)] sm:max-w-[460px] gap-0 overflow-hidden rounded-[24px] border border-border bg-card p-0 shadow-[0_24px_70px_rgba(26,26,26,0.16)]"
         hideDefaultCloseButton
       >
-        <div
-          style={{
-            width: "100%",
-            boxSizing: "border-box",
-            padding: "24px 24px 28px",
-            margin: 14,
-            background: "var(--card)",
-            border: `1px solid ${BRAND.border}`,
-            borderRadius: 6,
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              marginBottom: 18,
-            }}
-          >
+        <div className="p-6 sm:p-8">
+          {/* Header row: dark-mode-aware logo + calm circular close button */}
+          <div className="mb-6 flex items-center justify-between gap-4">
             <img
               src={logoLight}
               alt="IqraPay"
-              style={{ height: 40, width: "auto" }}
+              className="h-8 w-auto dark:hidden"
             />
-
+            <img
+              src={logoDark}
+              alt="IqraPay"
+              className="hidden h-8 w-auto dark:block"
+            />
             <button
               type="button"
               onClick={() => handleOpenChange(false)}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: 32,
-                height: 32,
-                background: "var(--destructive)",
-                border: "none",
-                borderRadius: "50%",
-                cursor: "pointer",
-                transition: "background 0.15s ease",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = "color-mix(in srgb, var(--destructive) 85%, black)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = "var(--destructive)";
-              }}
+              aria-label={t("common.close")}
+              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="var(--destructive-foreground)"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
+              <X className="h-4 w-4" />
             </button>
           </div>
 
-          <div
-            style={{
-              background: BRAND.white,
-              borderRadius: 18,
-              padding: "26px 24px",
-            }}
-          >
-            {!submitted ? (
-              <>
-                <h1
-                  style={{
-                    margin: 0,
-                    fontSize: 19,
-                    fontWeight: 700,
-                    color: BRAND.ink,
-                    textAlign: "center",
-                  }}
-                >
+          {!submitted ? (
+            <>
+              <div className="mb-6">
+                <div className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-action dark:text-primary">
+                  <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                  Early Access
+                </div>
+                <DialogTitle className="font-display text-[24px] font-semibold leading-[1.18] tracking-[-0.025em] text-foreground sm:text-[26px]">
                   {t("waitlist.title")}
-                </h1>
-                <p
-                  style={{
-                    margin: "6px 0 20px",
-                    fontSize: 12.5,
-                    color: BRAND.muted,
-                    textAlign: "center",
-                  }}
-                >
+                </DialogTitle>
+                <DialogDescription className="mt-1.5 text-[14px] leading-[1.55] text-muted-foreground">
                   {t("waitlist.description")}
-                </p>
+                </DialogDescription>
+              </div>
 
-                <form onSubmit={handleSubmit} noValidate>
-                  {/* Honeypot — hidden off-screen, only bots fill it */}
-                  <div
-                    style={{
-                      position: "absolute",
-                      left: "-9999px",
-                      top: "-9999px",
-                    }}
-                    aria-hidden="true"
-                  >
-                    <input
-                      type="text"
-                      name="website"
-                      value={botField}
-                      onChange={(e) => setBotField(e.target.value)}
-                      tabIndex={-1}
-                      autoComplete="off"
-                    />
-                  </div>
+              <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                {/* Honeypot */}
+                <div
+                  className="pointer-events-none fixed -left-[9999px] -top-[9999px]"
+                  aria-hidden="true"
+                >
+                  <input
+                    type="text"
+                    name="website"
+                    value={botField}
+                    onChange={(e) => setBotField(e.target.value)}
+                    tabIndex={-1}
+                    autoComplete="off"
+                  />
+                </div>
 
+                <div>
                   <label
                     htmlFor="iqp-name"
-                    style={{
-                      display: "block",
-                      fontSize: 12,
-                      fontWeight: 600,
-                      color: BRAND.ink,
-                      marginBottom: 6,
-                    }}
+                    className="mb-1.5 block text-[13px] font-medium text-foreground"
                   >
                     {t("waitlist.name")}
                   </label>
@@ -366,28 +237,15 @@ export function WaitlistModal({
                     placeholder={t("waitlist.namePlaceholder")}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    style={{ ...inputStyle }}
-                    onFocus={(e) => {
-                      e.currentTarget.style.borderColor = BRAND.accent;
-                      e.currentTarget.style.boxShadow =
-                        "0 0 0 3px color-mix(in srgb, var(--ring) 20%, transparent)";
-                    }}
-                    onBlur={(e) => {
-                      e.currentTarget.style.borderColor = BRAND.border;
-                      e.currentTarget.style.boxShadow = "none";
-                    }}
                     required
+                    className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-[14px] text-foreground placeholder:text-muted-foreground/80 transition-colors focus:border-[#00796b] focus:outline-none focus:ring-2 focus:ring-[#00796b]/15 dark:focus:border-primary dark:focus:ring-primary/20"
                   />
+                </div>
 
+                <div>
                   <label
                     htmlFor="iqp-email"
-                    style={{
-                      display: "block",
-                      fontSize: 12,
-                      fontWeight: 600,
-                      color: BRAND.ink,
-                      marginBottom: 6,
-                    }}
+                    className="mb-1.5 block text-[13px] font-medium text-foreground"
                   >
                     {t("waitlist.email")}
                   </label>
@@ -397,31 +255,23 @@ export function WaitlistModal({
                     placeholder={t("waitlist.emailPlaceholder")}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    style={{ ...inputStyle, marginBottom: error ? 8 : 14 }}
-                    onFocus={(e) => {
-                      e.currentTarget.style.borderColor = BRAND.accent;
-                      e.currentTarget.style.boxShadow =
-                        "0 0 0 3px color-mix(in srgb, var(--ring) 20%, transparent)";
-                    }}
-                    onBlur={(e) => {
-                      e.currentTarget.style.borderColor = BRAND.border;
-                      e.currentTarget.style.boxShadow = "none";
-                    }}
                     required
+                    className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-[14px] text-foreground placeholder:text-muted-foreground/80 transition-colors focus:border-[#00796b] focus:outline-none focus:ring-2 focus:ring-[#00796b]/15 dark:focus:border-primary dark:focus:ring-primary/20"
                   />
+                </div>
 
-                  <label
-                    htmlFor="iqp-referral"
-                    style={{
-                      display: "block",
-                      fontSize: 12,
-                      fontWeight: 600,
-                      color: BRAND.ink,
-                      marginBottom: 6,
-                    }}
-                  >
-                    Referral Code (optional)
-                  </label>
+                <div>
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <label
+                      htmlFor="iqp-referral"
+                      className="text-[13px] font-medium text-foreground"
+                    >
+                      Referral code
+                    </label>
+                    <span className="text-[11.5px] text-muted-foreground">
+                      Optional
+                    </span>
+                  </div>
                   <input
                     id="iqp-referral"
                     type="text"
@@ -431,193 +281,88 @@ export function WaitlistModal({
                       setReferralCode(e.target.value.toUpperCase());
                       setReferralAutoFilled(false);
                     }}
-                    style={{ ...inputStyle, marginBottom: 6 }}
-                    onFocus={(e) => {
-                      e.currentTarget.style.borderColor = BRAND.accent;
-                      e.currentTarget.style.boxShadow =
-                        "0 0 0 3px color-mix(in srgb, var(--ring) 20%, transparent)";
-                    }}
-                    onBlur={(e) => {
-                      e.currentTarget.style.borderColor = BRAND.border;
-                      e.currentTarget.style.boxShadow = "none";
-                    }}
+                    className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-[14px] uppercase tracking-wide text-foreground placeholder:normal-case placeholder:tracking-normal placeholder:text-muted-foreground/80 transition-colors focus:border-[#00796b] focus:outline-none focus:ring-2 focus:ring-[#00796b]/15 dark:focus:border-primary dark:focus:ring-primary/20"
                   />
-                  {referralAutoFilled && (
-                    <p
-                      style={{
-                        margin: "-2px 0 8px",
-                        fontSize: 11,
-                        color: BRAND.primary,
-                        fontWeight: 600,
-                      }}
-                    >
-                      ✓ Referral code applied
+                  {referralAutoFilled ? (
+                    <p className="mt-1.5 flex items-center gap-1 text-[12px] font-medium text-[#00796b] dark:text-primary">
+                      <Check className="h-3.5 w-3.5" />
+                      Referral code applied
+                    </p>
+                  ) : (
+                    <p className="mt-1.5 text-[12px] text-muted-foreground">
+                      If a Campus Ambassador referred you, enter their code here.
                     </p>
                   )}
-                  <p
-                    style={{
-                      margin: "-2px 0 14px",
-                      fontSize: 11,
-                      color: BRAND.muted,
-                    }}
-                  >
-                    If a Campus Ambassador referred you, enter their code here.
-                  </p>
-                  {error && (
-                    <p
-                      style={{
-                        margin: "0 0 14px",
-                        fontSize: 12,
-                        color: BRAND.error,
-                      }}
-                    >
-                      {error}
-                    </p>
-                  )}
-
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    style={{
-                      width: "100%",
-                      padding: "12px 16px",
-                      borderRadius: 9,
-                      border: "none",
-                      background: isSubmitting
-                        ? BRAND.primaryDark
-                        : BRAND.primary,
-                      color: "var(--primary-foreground)",
-                      fontSize: 13.5,
-                      fontWeight: 700,
-                      cursor: isSubmitting ? "default" : "pointer",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      gap: 8,
-                      transition: "background .15s ease",
-                    }}
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 size={15} className="animate-spin" />
-                        {t("waitlist.submitting")}
-                      </>
-                    ) : (
-                      t("waitlist.join")
-                    )}
-                  </button>
-
-                  <p
-                    style={{
-                      marginTop: 16,
-                      marginBottom: 0,
-                      fontSize: 12,
-                      color: BRAND.muted,
-                      textAlign: "center",
-                    }}
-                  >
-                    {t("waitlist.privacy")}{" "}
-                    <span style={{ color: BRAND.darkCyan, fontWeight: 600 }}>
-                      Read. Learn. Earn.
-                    </span>
-                  </p>
-                </form>
-              </>
-            ) : (
-              <div style={{ textAlign: "center", padding: "6px 0 4px" }}>
-                <div
-                  style={{
-                    width: 44,
-                    height: 44,
-                    borderRadius: "50%",
-                    background: BRAND.cream,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    margin: "0 auto 14px",
-                  }}
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke={BRAND.primary}
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    width="20"
-                    height="20"
-                  >
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
                 </div>
-                <h2
-                  style={{
-                    margin: "0 0 6px",
-                    fontSize: 17,
-                    color: BRAND.ink,
-                    fontWeight: 700,
-                  }}
+
+                {error && (
+                  <div
+                    role="alert"
+                    className="rounded-xl border border-destructive/25 bg-destructive/8 px-3.5 py-2.5 text-[13px] leading-[1.45] text-destructive"
+                  >
+                    {error}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#360400] px-6 py-3 text-[14px] font-semibold text-white transition-colors hover:bg-[#240200] disabled:cursor-not-allowed disabled:opacity-70 dark:bg-primary dark:text-primary-foreground"
                 >
-                  {t("waitlist.successTitle")}
-                </h2>
-                <p style={{ margin: 0, fontSize: 13, color: BRAND.muted }}>
-                  {t("waitlist.successMessage")}
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      {t("waitlist.submitting")}
+                    </>
+                  ) : (
+                    <>
+                      {t("waitlist.join")}
+                      <ArrowRight className="h-4 w-4" />
+                    </>
+                  )}
+                </button>
+
+                <p className="pt-1 text-center text-[12px] leading-[1.5] text-muted-foreground">
+                  {t("waitlist.privacy")}{" "}
+                  <span className="font-semibold text-action dark:text-primary">
+                    Read. Learn. Earn.
+                  </span>
                 </p>
+              </form>
+            </>
+          ) : (
+            <div className="py-4 text-center">
+              <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-[#DFECEA] text-[#00796b] dark:bg-primary/20 dark:text-primary">
+                <Check className="h-7 w-7 stroke-[2.25]" />
+              </div>
+
+              <DialogTitle className="font-display text-[22px] font-semibold tracking-[-0.02em] text-foreground">
+                {t("waitlist.successTitle")}
+              </DialogTitle>
+              <DialogDescription className="mx-auto mt-2 max-w-sm text-[14px] leading-[1.6] text-muted-foreground">
+                {t("waitlist.successMessage")}
+              </DialogDescription>
+
+              <div className="mt-7 space-y-2.5">
                 <a
                   href="https://chat.whatsapp.com/Ej08ZEjAnlyAS7vE6uY7W8"
                   target="_blank"
                   rel="noopener noreferrer"
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 8,
-                    marginTop: 16,
-                    width: "100%",
-                    padding: "12px 16px",
-                    borderRadius: 9,
-                    border: "none",
-                    background: BRAND.primary,
-                    color: "var(--primary-foreground)",
-                    fontSize: 13.5,
-                    fontWeight: 700,
-                    cursor: "pointer",
-                    textDecoration: "none",
-                    boxSizing: "border-box",
-                  }}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#00796b] px-6 py-3 text-[14px] font-semibold text-white transition-colors hover:bg-[#00695c]"
                 >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="var(--primary-foreground)"
-                  >
-                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-                  </svg>
+                  <i className="fab fa-whatsapp text-base" aria-hidden="true" />
                   Join our WhatsApp Community
                 </a>
                 <button
                   type="button"
                   onClick={() => handleOpenChange(false)}
-                  style={{
-                    marginTop: 18,
-                    width: "100%",
-                    padding: "10px 16px",
-                    borderRadius: 9,
-                    border: `1px solid ${BRAND.border}`,
-                    background: "none",
-                    color: BRAND.ink,
-                    fontSize: 13,
-                    fontWeight: 600,
-                    cursor: "pointer",
-                  }}
+                  className="inline-flex w-full cursor-pointer items-center justify-center rounded-full border border-border px-6 py-2.5 text-[13.5px] font-medium text-foreground transition-colors hover:bg-muted"
                 >
                   {t("common.close")}
                 </button>
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </DialogContent>
     </Dialog>

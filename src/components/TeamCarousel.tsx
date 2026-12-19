@@ -1,8 +1,12 @@
-import { useState, useEffect } from 'react';
-import { ChevronLeft, ChevronRight, MapPin, Briefcase } from 'lucide-react';
-import { Card } from './ui/card';
-import { Button } from './ui/button';
-import { IslamicAvatar } from './IslamicAvatar';
+import { useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, MapPin } from "lucide-react";
+import founderSilhouette from "../assets/founder-silhouette.jpg";
+import sekinahPhoto from "../assets/ambassador-sekinah.jpeg";
+import aki18Photo from "../assets/ambassador-aki18.jpeg";
+import campus1Photo from "../assets/campus-photo-1.jpg";
+import law19Photo from "../assets/951948440012770967.jpeg";
+import sofiyyahPhoto from "../assets/sofiyyah.jpg";
+import forestSisterPhoto from "../assets/download (5).jpeg";
 
 export interface TeamMember {
   id: number;
@@ -10,145 +14,187 @@ export interface TeamMember {
   role: string;
   location: string;
   description: string;
+  image?: string;
 }
 
 interface TeamCarouselProps {
   teamMembers: TeamMember[];
+  badge?: string;
+  title?: string;
+  subtitle?: string;
 }
 
-export function TeamCarousel({ teamMembers }: TeamCarouselProps) {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [itemsPerView, setItemsPerView] = useState(4);
+// Gender-matched local photos reused from the Campus Ambassadors page.
+const TEAM_PHOTOS: Record<number, string> = {
+  1: founderSilhouette, // Muhammad Jumah (Founder & CEO)
+  2: sekinahPhoto,      // Fatiah Badmus (Co-Founder)
+  3: aki18Photo,        // Yusuf Olosan (CTO)
+  4: campus1Photo,      // Fasasi Zaynab Adeola (COO)
+  5: law19Photo,        // Najeemdeen Zulqarnain (CSO)
+  6: sofiyyahPhoto,     // Aderemi Fathia (CMO)
+  7: forestSisterPhoto, // Sule Jamiu Fātimah (Design Lead)
+};
 
-  // Responsive items per view
-  useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth < 640) {
-        setItemsPerView(1);
-      } else if (window.innerWidth < 768) {
-        setItemsPerView(2);
-      } else if (window.innerWidth < 1024) {
-        setItemsPerView(3);
-      } else {
-        setItemsPerView(4);
-      }
-    };
+export function TeamCarousel({
+  teamMembers,
+  badge = "OUR TEAM",
+  title = "Meet Our Team",
+  subtitle,
+}: TeamCarouselProps) {
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
 
-    handleResize();
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  const maxIndex = Math.max(0, teamMembers.length - itemsPerView);
-
-  const handlePrev = () => {
-    setCurrentIndex((prev) => (prev > 0 ? prev - 1 : maxIndex));
+  const scrollTrack = (dir: -1 | 1) => {
+    const track = trackRef.current;
+    if (!track) return;
+    track.scrollBy({ left: dir * 284, behavior: "smooth" });
   };
-
-  const handleNext = () => {
-    setCurrentIndex((prev) => (prev < maxIndex ? prev + 1 : 0));
-  };
-
-  const visibleTeamMembers = teamMembers.slice(
-    currentIndex,
-    currentIndex + itemsPerView
-  );
-
-  // Auto-advance carousel
-  useEffect(() => {
-    const interval = setInterval(() => {
-      handleNext();
-    }, 5000);
-    return () => clearInterval(interval);
-  }, [currentIndex, maxIndex]);
 
   return (
-    <div className="relative">
-      {/* Carousel Container */}
-      <div className="overflow-hidden">
-        <div className="flex gap-6 transition-all duration-500">
-          {visibleTeamMembers.map((member) => (
-            <div
-              key={member.id}
-              className="flex-shrink-0"
-              style={{ width: `calc((100% - ${(itemsPerView - 1) * 1.5}rem) / ${itemsPerView})` }}
-            >
-              <Card className="overflow-hidden hover:shadow-xl transition-all duration-300 group h-full flex flex-col">
-                {/* Avatar Section */}
-                <div className="relative h-48 overflow-hidden bg-gradient-to-br from-primary/5 to-secondary/5">
-                  <div className="absolute inset-0 transition-transform duration-300 group-hover:scale-105">
-                    <IslamicAvatar 
-                      name={member.name} 
-                      size="xl"
-                    />
-                  </div>
-                </div>
-                
-                {/* Content Section */}
-                <div className="p-6 flex-1 flex flex-col">
-                  <h3 className="text-xl mb-2">{member.name}</h3>
-                  
-                  <div className="flex items-center gap-2 text-primary mb-2">
-                    <Briefcase className="h-4 w-4" />
-                    <span className="text-sm">{member.role}</span>
-                  </div>
-                  
-                  <div className="flex items-center gap-2 text-muted-foreground mb-4">
-                    <MapPin className="h-4 w-4" />
-                    <span className="text-sm">{member.location}</span>
-                  </div>
-                  
-                  <p className="text-muted-foreground text-sm flex-1">
-                    {member.description}
-                  </p>
-                </div>
-              </Card>
-            </div>
-          ))}
+    <div className="w-full">
+      {/* Top header row — outlined pill badge + heading left, solid circular arrows right */}
+      <div className="mb-10 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+        <div>
+          <span className="inline-block rounded-full border border-border bg-white px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-foreground/75 dark:bg-card">
+            {badge}
+          </span>
+          <h2 className="mt-4 font-display text-[32px] font-semibold leading-[1.12] tracking-[-0.025em] text-foreground sm:text-[40px]">
+            {title}
+          </h2>
+          {subtitle && (
+            <p className="mt-2.5 max-w-xl text-[15px] text-muted-foreground">
+              {subtitle}
+            </p>
+          )}
+        </div>
+
+        <div className="flex shrink-0 items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => scrollTrack(-1)}
+            aria-label="Previous team members"
+            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#00796b] text-white transition-colors hover:bg-[#00695c] dark:bg-primary dark:text-primary-foreground"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollTrack(1)}
+            aria-label="Next team members"
+            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#00796b] text-white transition-colors hover:bg-[#00695c] dark:bg-primary dark:text-primary-foreground"
+          >
+            <ArrowRight className="h-4 w-4" />
+          </button>
         </div>
       </div>
 
-      {/* Navigation Buttons */}
-      {teamMembers.length > itemsPerView && (
-        <>
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={handlePrev}
-            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 rounded-full bg-background shadow-lg hover:shadow-xl transition-all z-10"
-            aria-label="Previous team member"
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </Button>
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={handleNext}
-            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 rounded-full bg-background shadow-lg hover:shadow-xl transition-all z-10"
-            aria-label="Next team member"
-          >
-            <ChevronRight className="h-5 w-5" />
-          </Button>
-        </>
-      )}
+      {/* Horizontal portrait cards — hover (or tap) reveals details */}
+      <div
+        ref={trackRef}
+        className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {teamMembers.map((member) => {
+          const isOpen = selectedId === member.id;
+          const photo = member.image || TEAM_PHOTOS[member.id] || founderSilhouette;
 
-      {/* Dots Indicator */}
-      {teamMembers.length > itemsPerView && (
-        <div className="flex justify-center gap-2 mt-8">
-          {Array.from({ length: maxIndex + 1 }).map((_, index) => (
-            <button
-              key={index}
-              onClick={() => setCurrentIndex(index)}
-              className={`w-2 h-2 rounded-full transition-all ${
-                currentIndex === index
-                  ? 'bg-primary w-8'
-                  : 'bg-muted-foreground/30 hover:bg-muted-foreground/50'
-              }`}
-              aria-label={`Go to slide ${index + 1}`}
-            />
-          ))}
-        </div>
-      )}
+          return (
+            <div
+              key={member.id}
+              role="button"
+              tabIndex={0}
+              onClick={() => setSelectedId(isOpen ? null : member.id)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setSelectedId(isOpen ? null : member.id);
+                }
+              }}
+              aria-expanded={isOpen}
+              className="group relative h-[370px] w-[264px] shrink-0 cursor-pointer snap-start overflow-hidden rounded-[22px] border border-border bg-[#ecebe7] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring dark:bg-card"
+            >
+              {/* Base portrait view */}
+              <img
+                src={photo}
+                alt={member.name}
+                loading="lazy"
+                className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-[44%] bg-gradient-to-t from-black/85 via-black/45 to-transparent"
+              />
+              <div className="absolute inset-x-0 bottom-0 p-5 text-center transition-opacity duration-200 group-hover:opacity-0">
+                <h3 className="font-display text-[16px] font-semibold leading-snug text-white">
+                  {member.name}
+                </h3>
+                <p className="mt-0.5 text-[12px] text-white/80">
+                  {member.role}
+                </p>
+              </div>
+
+              {/* Hover / tap details overlay (solid brand teal) */}
+              <div
+                className={`absolute inset-0 flex flex-col justify-between bg-[#00796b] p-6 text-white transition-opacity duration-300 ${
+                  isOpen
+                    ? "opacity-100 pointer-events-auto"
+                    : "opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
+                }`}
+              >
+                <div>
+                  <h3 className="font-display text-[19px] font-semibold leading-snug text-white">
+                    {member.name}
+                  </h3>
+                  <p className="mt-0.5 text-[13px] font-medium text-white/80">
+                    {member.role}
+                  </p>
+                  <p className="mt-5 line-clamp-[7] text-[13px] leading-[1.6] text-white/90">
+                    {member.description}
+                  </p>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="flex items-center gap-1.5 text-[12px] text-white/75">
+                    <MapPin className="h-3.5 w-3.5 shrink-0" />
+                    <span>{member.location}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <a
+                      href="https://www.linkedin.com/company/iqrapay"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${member.name} LinkedIn`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#00796b] transition-transform hover:scale-105"
+                    >
+                      <i className="fab fa-linkedin-in text-xs" aria-hidden="true" />
+                    </a>
+                    <a
+                      href="https://x.com/iqra_pay"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${member.name} X / Twitter`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#00796b] transition-transform hover:scale-105"
+                    >
+                      <i className="fab fa-x-twitter text-xs" aria-hidden="true" />
+                    </a>
+                    <a
+                      href="https://www.instagram.com/iqra_pay/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${member.name} Instagram`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#00796b] transition-transform hover:scale-105"
+                    >
+                      <i className="fab fa-instagram text-xs" aria-hidden="true" />
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

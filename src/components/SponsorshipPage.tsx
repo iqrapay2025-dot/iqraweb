@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { useLanguage } from "../contexts/LanguageContext";
+import sponsorshipBanner from "../assets/iqra-hero-banner.jpg";
 
 /* ------------------------------------------------------------------
  * Sponsorship Page
@@ -52,7 +53,7 @@ interface Theme {
 
 function buildTheme(): Theme {
   return {
-    pageBg: "var(--background)",
+    pageBg: "transparent",
     cardBg: "var(--card)",
     cardBorder: "var(--border)",
     ink: "var(--foreground)",
@@ -258,6 +259,8 @@ function Card({ tier, onOpen, theme }: { tier: Tier; onOpen: (tier: Tier) => voi
               fontFamily: FONT_BODY,
               fontSize: 11,
               fontWeight: 700,
+              whiteSpace: "nowrap",
+              flexShrink: 0,
               background: "color-mix(in srgb, var(--action-foreground) 20%, transparent)",
               color: "var(--action-foreground)",
               padding: "4px 10px",
@@ -476,15 +479,18 @@ function SponsorModal({ tier, onClose, theme, t }: { tier: Tier; onClose: () => 
       }}
     >
       <form
+        role="dialog"
+        aria-modal="true"
+        aria-label={tier.name}
         onClick={(e) => e.stopPropagation()}
         onSubmit={submit}
         style={{
           background: theme.cardBg,
           borderRadius: 18,
-          padding: 30,
+          padding: 24,
           width: "100%",
-          maxWidth: 380,
-          maxHeight: "88vh",
+          maxWidth: 400,
+          maxHeight: "90vh",
           overflowY: "auto",
           scrollbarWidth: "thin",
           boxShadow: "0 24px 48px rgba(0,0,0,0.25)",
@@ -492,34 +498,45 @@ function SponsorModal({ tier, onClose, theme, t }: { tier: Tier; onClose: () => 
           animation: "sponsorModalEnter .32s ease-out both",
         }}
       >
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={t("common.close")}
-          onMouseEnter={() => setCloseHover(true)}
-          onMouseLeave={() => setCloseHover(false)}
+        <div
           style={{
-            position: "absolute",
-            top: 16,
-            right: 18,
-            background: closeHover ? theme.tint : "none",
-            border: "none",
-            fontSize: 18,
-            color: theme.inkMuted,
-            cursor: "pointer",
-            width: 30,
-            height: 30,
-            borderRadius: "50%",
-            transition: "background .2s ease, color .2s ease, transform .2s ease",
-            transform: closeHover ? "rotate(90deg)" : "rotate(0deg)",
+            display: "flex",
+            alignItems: "flex-start",
+            justifyContent: "space-between",
+            gap: 12,
+            marginBottom: 4,
           }}
         >
-          ✕
-        </button>
-        <h3 style={{ fontFamily: FONT_HEAD, fontSize: 19, color: theme.ink, margin: "0 0 4px" }}>
-          {tier.name}
-        </h3>
-        <p style={{ fontFamily: FONT_BODY, fontSize: 13.5, color: theme.inkMuted, margin: "0 0 22px" }}>
+          <h3 style={{ fontFamily: FONT_HEAD, fontSize: 19, color: theme.ink, margin: 0 }}>
+            {tier.name}
+          </h3>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t("common.close")}
+            onMouseEnter={() => setCloseHover(true)}
+            onMouseLeave={() => setCloseHover(false)}
+            style={{
+              flexShrink: 0,
+              background: closeHover ? theme.tint : "none",
+              border: "none",
+              fontSize: 18,
+              color: theme.inkMuted,
+              cursor: "pointer",
+              width: 30,
+              height: 30,
+              borderRadius: "50%",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              transition: "background .2s ease, color .2s ease, transform .2s ease",
+              transform: closeHover ? "rotate(90deg)" : "rotate(0deg)",
+            }}
+          >
+            ✕
+          </button>
+        </div>
+        <p style={{ fontFamily: FONT_BODY, fontSize: 13.5, color: theme.inkMuted, margin: "0 0 18px" }}>
           {t("sponsorship.modalInstruction")}
         </p>
         <div
@@ -987,17 +1004,33 @@ export function SponsorshipPage({
         width: "100%",
       }}
     >
-      {/* Hero — top padding clears the fixed navbar (h-16 + breathing room) */}
-      <section style={{ padding: "104px 20px 36px", textAlign: "center" }}>
-        <Reveal style={{ maxWidth: 580, margin: "0 auto" }}>
-          <span style={{ fontSize: 13, fontWeight: 700, color: C.teal, letterSpacing: 0.4 }}>{t("sponsorship.eyebrow")}</span>
+      {/* Hero */}
+      <section style={{ padding: "56px 20px 44px", textAlign: "center" }}>
+        <Reveal style={{ maxWidth: 640, margin: "0 auto" }}>
+          <span
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
+              fontSize: 11,
+              fontWeight: 700,
+              color: C.teal,
+              letterSpacing: "0.12em",
+              textTransform: "uppercase",
+            }}
+          >
+            <span style={{ width: 6, height: 6, borderRadius: "50%", background: C.teal }} />
+            {t("sponsorship.eyebrow")}
+          </span>
           <h1
             style={{
               fontFamily: FONT_HEAD,
-              fontSize: "clamp(28px, 6vw, 40px)",
+              fontSize: "clamp(32px, 5.5vw, 48px)",
+              fontWeight: 600,
+              letterSpacing: "-0.03em",
               color: theme.ink,
-              margin: "10px 0 14px",
-              lineHeight: 1.15,
+              margin: "12px 0 16px",
+              lineHeight: 1.1,
             }}
           >
             {t("sponsorship.heroTitle")}
@@ -1022,6 +1055,27 @@ export function SponsorshipPage({
           >
             {t("sponsorship.heroDisclosure")}
           </p>
+        </Reveal>
+        <Reveal delay={100} style={{ maxWidth: 900, margin: "32px auto 0" }}>
+          <div
+            style={{
+              overflow: "hidden",
+              borderRadius: 22,
+              border: `1px solid ${theme.cardBorder}`,
+            }}
+          >
+            <img
+              src={sponsorshipBanner}
+              alt="Curated Islamic books"
+              style={{
+                width: "100%",
+                height: "clamp(200px, 28vw, 310px)",
+                objectFit: "cover",
+                objectPosition: "bottom",
+                display: "block",
+              }}
+            />
+          </div>
         </Reveal>
       </section>
 

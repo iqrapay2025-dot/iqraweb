@@ -151,7 +151,6 @@ export const yo = {
     joinNow: "Darapọ̀ Báyìí",
     trustLine: "Ẹ̀kọ́ tí a gbẹ́kẹ̀lé. Ọ̀fẹ́ láti darapọ̀.",
     heroImageAlt: "Àwùjọ Mùsùlùmí",
-    testimonialsTitle: "Ohun Tí Àwùjọ Wa Ń Sọ",
     learnTitle: "Kọ́",
     learnDesc: "Parí ìdánwò òye láti fi hàn pé o lóye ohun tí o kà ní tòótọ́.",
     problemTitle: "Ìmọ̀ kò gbọdọ̀ gba ohun tó ń gbọ́ bọ̀ sí ẹnu rẹ lọ́wọ́ rẹ.",

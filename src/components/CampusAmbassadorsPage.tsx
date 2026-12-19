@@ -194,7 +194,7 @@ const AMBASSADOR_PHOTOS: Record<string, string> = {
   "IQP-LAW19": law19Photo,
   "IQP-SEK20": sekinahPhoto,
   "IQP-BAL21": balikisPhoto,
-  "IQP-FAR21": far21Photo,
+  "IQP-FAR22": far21Photo,
   "IQP-SSA23": ssa23Photo,
   "IQP-SOF24": sofiyyahPhoto,
 };
@@ -622,54 +622,64 @@ const CAROUSEL_CSS = `
   }
   .ambassador-card {
     flex: 0 0 auto;
-    width: 270px;
+    width: 274px;
     scroll-snap-align: start;
     background: var(--card);
-    border-radius: 18px;
+    border-radius: 20px;
     border: 1px solid var(--border);
     overflow: hidden;
-    box-shadow: 0 4px 16px color-mix(in srgb, var(--foreground) 5%, transparent);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .ambassador-card:hover {
+    border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+    transform: translateY(-2px);
   }
   .ambassador-card .photo {
     width: 100%;
-    height: 220px;
+    height: 240px;
     object-fit: cover;
-    object-position: center;
+    object-position: center top;
     display: block;
-    background-color: color-mix(in srgb, var(--primary) 12%, var(--background));
+    background-color: color-mix(in srgb, var(--primary) 10%, var(--background));
   }
   .ambassador-card .card-body {
-    padding: 22px 22px 24px;
+    padding: 18px 20px 20px;
     font-family: var(--font-sans);
   }
   .ambassador-card .quote-mark {
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 38px;
-    color: var(--primary);
-    line-height: 1;
-    margin-bottom: 8px;
-    display: block;
-    font-weight: 700;
+    display: none;
+  }
+  .ambassador-card .code-pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--action);
+    background: color-mix(in srgb, var(--primary) 10%, var(--background));
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
   }
   .ambassador-card .code {
-    font-size: 12.5px;
-    color: var(--foreground);
+    font-size: 13px;
+    color: var(--muted-foreground);
     line-height: 1.5;
-    margin: 0 0 16px;
+    margin: 0 0 14px;
   }
   .ambassador-card .code strong {
-    font-weight: 700;
+    color: var(--foreground);
+    font-weight: 600;
   }
   .ambassador-card .name {
     margin: 0;
     font-size: 13px;
     color: var(--muted-foreground);
     border-top: 1px solid var(--border);
-    padding-top: 14px;
+    padding-top: 12px;
   }
   .ambassador-card .name strong {
     color: var(--foreground);
-    font-weight: 700;
+    font-weight: 600;
   }
   .ambassador-ctrls {
     display: flex;
@@ -1060,8 +1070,9 @@ function LeaderboardContent({
               </div>
               <div className="r-xp">
                 <i className="fas fa-star" aria-hidden="true" />
-                {a.posts} {t("campusPage.posts")} · {a.referrals}{" "}
-                {t("campusPage.referrals")} · {a.total} {t("campusPage.points")}
+                {a.posts} {a.posts === "1" ? t("campusPage.posts").replace(/s$/i, "") : t("campusPage.posts")} ·{" "}
+                {a.referrals} {a.referrals === "1" ? t("campusPage.referrals").replace(/s$/i, "") : t("campusPage.referrals")} ·{" "}
+                {a.total} {a.total === 1 ? t("campusPage.points").replace(/s$/i, "") : t("campusPage.points")}
               </div>
             </motion.div>
           );
@@ -1123,9 +1134,33 @@ export function CampusAmbassadorsPage({
         const csv = await response.text();
         const rows = csv.trim().split("\n").slice(1);
 
+        const parseCsvRow = (line: string): string[] => {
+          const out: string[] = [];
+          let cur = "";
+          let inQuotes = false;
+          for (let i = 0; i < line.length; i++) {
+            const ch = line[i];
+            if (ch === '"') {
+              if (inQuotes && line[i + 1] === '"') {
+                cur += '"';
+                i++;
+              } else {
+                inQuotes = !inQuotes;
+              }
+            } else if (ch === "," && !inQuotes) {
+              out.push(cur);
+              cur = "";
+            } else {
+              cur += ch;
+            }
+          }
+          out.push(cur);
+          return out;
+        };
+
         const data: LeaderboardEntry[] = rows
           .map((row, index) => {
-            const cols = row.split(",");
+            const cols = parseCsvRow(row);
             const code = cols[3]?.trim() || "";
             const name = cols[1]?.trim() || "—";
             const posts = parseInt(cols[4], 10) || 0;
@@ -1249,9 +1284,9 @@ export function CampusAmbassadorsPage({
   };
 
   return (
-    <div className="min-h-screen pt-24 pb-16">
+    <div className="min-h-screen bg-transparent pb-16">
       {/* ===== Section 1 — Our Campus Ambassadors ===== */}
-      <section className="relative px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-14 sm:pb-20 bg-background overflow-hidden">
+      <section className="relative px-4 sm:px-6 lg:px-8 pt-12 sm:pt-14 pb-16 sm:pb-20 bg-transparent overflow-hidden">
         <IslamicPattern />
         <div className="max-w-7xl mx-auto relative z-10">
           {/* ===== Hero ===== */}
@@ -1305,14 +1340,14 @@ export function CampusAmbassadorsPage({
                     loading="lazy"
                   />
                   <div className="card-body">
-                    <span className="quote-mark">“</span>
+                    <span className="code-pill">{ambassador.code}</span>
                     <p className="code">
                       {t("campusPage.cardBefore")}{" "}
                       <strong>{ambassador.school}</strong>.{" "}
                       {t("campusPage.cardAfter")}
                     </p>
                     <div className="name">
-                      — <strong>{ambassador.name}</strong>, {ambassador.code}
+                      <strong>{ambassador.name}</strong>
                     </div>
                   </div>
                 </div>
@@ -1370,18 +1405,25 @@ export function CampusAmbassadorsPage({
       </section>
 
       {/* ===== Section 2 — Leaderboard ===== */}
-      <section className="px-4 sm:px-6 lg:px-8 py-16 sm:py-20 bg-muted/30">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-12 sm:mb-14">
-            <h2 className="font-display font-bold text-foreground text-3xl sm:text-4xl mb-4">
+      <section className="px-4 sm:px-6 lg:px-8 py-14 sm:py-20 bg-[#F8F7F4] dark:bg-muted/20 border-t border-border">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-10 sm:mb-12">
+            <div className="mb-2.5 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-action dark:text-primary">
+              <span className="h-1.5 w-1.5 rounded-full bg-current" />
+              Weekly Rankings
+            </div>
+            <h2 className="font-display font-semibold tracking-[-0.025em] text-foreground text-3xl sm:text-4xl mb-3">
               {t("campusPage.leaderboardTitle")}
             </h2>
-            <p className="font-sans text-lg text-muted-foreground">
+            <p className="font-sans text-[15px] text-muted-foreground">
               {t("campusPage.leaderboardSubtitle")}
             </p>
           </div>
 
-          <div id="iqrapay-leaderboard" className="iqrapay-leaderboard">
+          <div
+            id="iqrapay-leaderboard"
+            className="iqrapay-leaderboard rounded-[24px] border border-border bg-white p-5 sm:p-8 dark:bg-card"
+          >
             {leaderboard === null && (
               <p className="lb-loading">{t("campusPage.loading")}</p>
             )}
